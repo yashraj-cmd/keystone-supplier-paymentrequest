@@ -1,0 +1,534 @@
+@import 'tailwindcss' source('./');
+@import 'tw-animate-css';
+
+/* Dark mode follows <html data-theme="dark|light"> (set before paint in index.html), so the
+   `dark:` variant and shadcn's components agree with the theme switch. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Design tokens: the Liwip Axis redesign (Liwip Axis design system).
+ * White surfaces, a light grey "island" for grouped controls, hairline borders, two greys of text,
+ * and Keystone Orange for the one main action. Dark: near-black page, #141414 surfaces, #1E1E1E islands.
+ * shadcn's semantic names carry the palette so shadcn components are on brand without overrides.
+ *
+ * Shape: radius 16 controls (rounded-2xl), 20 cards (rounded-[20px]), 24 featured cards and panels
+ * (rounded-3xl). Shadows only on menus, popovers and the palette (shadow-pop).
+ */
+:root {
+  color-scheme: light;
+  --radius: 1rem;
+  --font-heading: 'Instrument Serif', Georgia, serif;
+
+  --background: #ffffff;
+  --foreground: #222222;
+  --card: #ffffff;
+  --card-foreground: #222222;
+  --popover: #ffffff;
+  --popover-foreground: #222222;
+  --primary: #ff6608; /* Keystone Orange: the one main action */
+  --primary-foreground: #ffffff;
+  --secondary: #f6f6f6; /* island: segmented controls, icon buttons, chips, left login panel */
+  --secondary-foreground: #222222;
+  --muted: #f6f6f6;
+  --muted-foreground: #6f6f6f;
+  --accent: #f6f6f6;
+  --accent-foreground: #222222;
+  --destructive: #d93025;
+  --border: #ebebeb; /* hairline */
+  --input: #dddddd;
+  --ring: #e85c00;
+
+  /* Redesign extras */
+  --primary-hover: #e85c00; /* pressed / hover orange, orange links on hover */
+  --primary-soft: #fff1e8; /* icon wells, selection, featured card */
+  --tile: #f6f6f6; /* tool cards and lists: soft grey, no border in light */
+  --tile-hover: #efefef;
+  --primary-edge: rgb(255 102 8 / 0.4); /* featured card border */
+  --focus-halo: rgb(255 102 8 / 0.14); /* 4px halo around a focused field */
+  --faint: #ababab; /* chevrons, counters */
+  --placeholder: #8a8a8a;
+  --shadow-pop: 0 16px 40px rgb(17 17 17 / 0.12);
+  --shadow-palette: 0 24px 64px rgb(17 17 17 / 0.2); /* the command palette panel */
+  --scrim: rgb(17 17 17 / 0.4);
+
+  --live: #137333; /* "Live" status dot and text */
+  --on-primary: #222222; /* near-black text on Keystone Orange (white is only 2.9:1) */
+  --glass-page: #eeeff1; /* page behind the sign-in glass card */
+}
+
+:root {
+  --rail-background: #222222;
+  --rail-foreground: #ffffff;
+  --rail-muted: color-mix(in srgb,var(--rail-foreground) 65%,var(--rail-background));
+  --rail-hover: color-mix(in srgb,var(--rail-foreground) 5%,var(--rail-background));
+  --rail-active: color-mix(in srgb,var(--rail-foreground) 10%,var(--rail-background));
+  --rail-edge: color-mix(in srgb,var(--rail-foreground) 8%,transparent);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ring: #ff6608;
+
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --card: #141414;
+  --card-foreground: #ffffff;
+  --popover: #141414;
+  --popover-foreground: #ffffff;
+  --primary: #ff6608;
+  --primary-foreground: #ffffff;
+  --secondary: #1e1e1e;
+  --secondary-foreground: #ffffff;
+  --muted: #1e1e1e;
+  --muted-foreground: #a3a3a3;
+  --accent: #1e1e1e;
+  --accent-foreground: #ffffff;
+  --destructive: #f87171;
+  --border: #262626;
+  --input: #3a3a3a;
+
+  --primary-hover: #e85c00;
+  --primary-soft: #1e1e1e;
+  --tile: #141414;
+  --tile-hover: #1a1a1a;
+  --faint: #6f6f6f;
+  --placeholder: #6f6f6f;
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.5);
+  --shadow-palette: 0 24px 64px rgb(0 0 0 / 0.6);
+  --scrim: rgb(0 0 0 / 0.6);
+  --live: #81c995;
+  --glass-page: #0a0a0a;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: 1rem; /* 16: controls */
+  --radius-3xl: 1.5rem; /* 24: featured cards, panels */
+
+  --shadow-pop: var(--shadow-pop);
+  --shadow-palette: var(--shadow-palette);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-tile: var(--tile);
+  --color-tile-hover: var(--tile-hover);
+  --color-primary-edge: var(--primary-edge);
+  --color-placeholder: var(--placeholder);
+  --color-scrim: var(--scrim);
+  --color-faint: var(--faint);
+  --color-live: var(--live);
+  --color-on-primary: var(--on-primary);
+  --color-glass-page: var(--glass-page);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background font-sans text-[14px] text-foreground antialiased;
+    transition:
+      background-color 300ms,
+      color 300ms;
+  }
+  ::placeholder {
+    color: var(--placeholder);
+  }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--foreground);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+
+@layer components {
+  /* Cards rise in one after another; they wait while the intro curtain is up. */
+  .cards-enter > li {
+    animation: card-in 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms + 80ms);
+  }
+  html[data-intro] .cards-enter > li {
+    animation-play-state: paused;
+  }
+  /* The welcome curtain exists from the first paint but only shows while <html data-intro> is set
+     (by the script in index.html), so nothing flashes first. */
+  .intro {
+    display: none;
+  }
+  html[data-intro] .intro {
+    display: block;
+  }
+  html[data-intro] body {
+    overflow: hidden;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/*
+ * Command Centre design: glass surfaces, keycaps, the rotating search hint and the tool rack.
+ * Kept here (not in components) so every page reads the same values in light and dark.
+ */
+:root {
+  --glass-edge: rgb(17 17 17 / 0.07);
+  --glass-fill: rgb(255 255 255 / 0.9);
+  --glass-stage: radial-gradient(460px 360px at 84% 52%, #fff 0%, rgb(255 255 255 / 0.6) 40%, transparent 72%),
+    radial-gradient(700px 420px at 0% -20%, rgb(255 255 255 / 0.95), transparent 70%),
+    radial-gradient(640px 380px at 70% 130%, rgb(17 17 17 / 0.07), transparent 70%),
+    linear-gradient(135deg, #f8f8f9 0%, #f1f1f3 55%, #ececef 100%);
+  --glass-sheen: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.45) 44%, transparent 58%);
+  --glass-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(17 17 17 / 0.04), 0 0 0 1px rgb(17 17 17 / 0.05), 0 24px 64px rgb(17 17 17 / 0.09);
+  --card-glass: linear-gradient(180deg, #fff 0%, #fafafb 100%);
+  --card-featured: linear-gradient(115deg, #fff 0%, #fffaf6 60%, #fff3ea 100%);
+  --keycap: linear-gradient(#fff, #f2f2f3);
+
+  --rk-top: #fbfbfc;
+  --rk-side: #f3f3f5;
+  --rk-front: #fbfbfc;
+  --rk-line: rgb(17 17 17 / 0.62);
+  --rk-led: rgb(17 17 17 / 0.4);
+  --rk-live: #0b8043;
+  --rk-soon: #e07912;
+  --rk-out: #ffd7bd;
+  --rk-shadow: rgb(17 17 17 / 1);
+}
+
+[data-theme='dark'] {
+  --glass-edge: rgb(255 255 255 / 0.08);
+  --glass-fill: rgb(30 30 30 / 0.85);
+  --glass-stage: radial-gradient(460px 360px at 84% 52%, rgb(255 255 255 / 0.07) 0%, transparent 72%),
+    radial-gradient(700px 420px at 0% -20%, rgb(255 255 255 / 0.06), transparent 70%),
+    linear-gradient(135deg, #1b1b1c 0%, #141415 60%, #101011 100%);
+  --glass-sheen: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.04) 44%, transparent 58%);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 24px 64px rgb(0 0 0 / 0.5);
+  --card-glass: linear-gradient(180deg, #171717 0%, #121212 100%);
+  --card-featured: linear-gradient(115deg, #171717 0%, #1a1511 100%);
+  --keycap: linear-gradient(#2e2e2e, #232323);
+
+  --rk-top: #141414;
+  --rk-side: #1a1a1a;
+  --rk-front: #141414;
+  --rk-line: rgb(255 255 255 / 0.55);
+  --rk-led: rgb(255 255 255 / 0.35);
+  --rk-live: #34c77b;
+  --rk-soon: #f2994a;
+  --rk-out: #2e1c10;
+  --rk-shadow: rgb(0 0 0 / 1);
+}
+
+@layer components {
+  /* The hero "stage": neutral glass, a light edge, a soft diagonal sheen. */
+  .glass-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--glass-stage);
+    box-shadow: var(--glass-shadow);
+  }
+  .glass-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 1) 0%, rgb(255 255 255 / 0.2) 35%, rgb(17 17 17 / 0.06) 70%, rgb(255 255 255 / 0.8) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  [data-theme='dark'] .glass-stage::before {
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.25) 0%, rgb(255 255 255 / 0.03) 40%, rgb(255 255 255 / 0.02) 70%, rgb(255 255 255 / 0.14) 100%);
+  }
+  .glass-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: var(--glass-sheen);
+  }
+
+  /* Pills on the stage: search bar, request chips, the phone filter button. */
+  .glass-pill {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(17 17 17 / 0.04);
+  }
+  [data-theme='dark'] .glass-pill {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  /* Tool cards. */
+  .glass-card {
+    background: var(--card-glass);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(17 17 17 / 0.03);
+  }
+  .glass-card-featured {
+    background: var(--card-featured);
+  }
+  [data-theme='dark'] .glass-card {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  .keycap {
+    display: inline-flex;
+    min-width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid rgb(17 17 17 / 0.12);
+    border-bottom-width: 2px;
+    background: var(--keycap);
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--foreground);
+  }
+  [data-theme='dark'] .keycap {
+    border-color: rgb(255 255 255 / 0.12);
+  }
+
+  /* Search hint: example queries slide up one after another. */
+  .hint-word {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    animation: hint-word 12s ease-in-out infinite;
+  }
+  .hint-word:nth-child(2) {
+    animation-delay: 3s;
+  }
+  .hint-word:nth-child(3) {
+    animation-delay: 6s;
+  }
+  .hint-word:nth-child(4) {
+    animation-delay: 9s;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ---- Rack: line-art server rack, one unit per tool ---- */
+  .rack path {
+    stroke: var(--rk-line);
+    stroke-width: 0.7;
+    stroke-linejoin: round;
+  }
+  .rack .top,
+  .rack .front {
+    fill: var(--rk-top);
+  }
+  .rack .side {
+    fill: var(--rk-side);
+  }
+  .rack .led-off {
+    fill: none;
+    stroke: var(--rk-led);
+    stroke-width: 0.45;
+  }
+  .rack .led-on {
+    stroke: none;
+    fill: var(--rk-soon);
+    opacity: 0;
+  }
+  .rack .live .led-on {
+    fill: var(--rk-live);
+  }
+  .rack .shadow {
+    stroke: none;
+    fill: var(--rk-shadow);
+  }
+  .rack .hit {
+    fill: transparent;
+    stroke: none;
+    pointer-events: all;
+    cursor: pointer;
+  }
+  .rack .ptr {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+  /* Automatic cycle: one unit at a time slides out (40s for all eight). */
+  .rack .unit {
+    animation: rack-out 40s ease-in-out infinite;
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rack .unit .front {
+    animation: rack-front 40s ease-in-out infinite;
+    transition: fill 400ms ease-out;
+  }
+  .rack .unit .led-on,
+  .rack .ptr,
+  .rack-tag {
+    animation: rack-on 40s ease-in-out infinite;
+    transition: opacity 300ms ease-out;
+  }
+  .rack-tag {
+    position: absolute;
+    transform: translate(-100%, -50%);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--foreground);
+    pointer-events: none;
+    opacity: 0;
+  }
+  /* Hover: the unit under the cursor comes out, its neighbours half way (selectors are set
+     per unit by the Rack component through data attributes). */
+  .rack-box[data-over] .rack .unit,
+  .rack-box[data-over] .rack .unit .front,
+  .rack-box[data-over] .rack .unit .led-on,
+  .rack-box[data-over] .rack .ptr,
+  .rack-box[data-over] .rack-tag {
+    animation: none;
+  }
+  .rack .unit.is-out {
+    transform: translate(-26px, 15px);
+  }
+  .rack .unit.is-half {
+    transform: translate(-13px, 7.5px);
+  }
+  .rack .unit.is-out .front {
+    fill: var(--rk-out);
+  }
+  .rack .unit.is-out .led-on,
+  .rack .ptr.is-on,
+  .rack-tag.is-on {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rack .unit,
+    .rack .unit .front,
+    .rack .unit .led-on,
+    .rack .ptr,
+    .rack-tag,
+    .hint-word {
+      animation: none !important;
+    }
+    .hint-word:first-child {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes rack-out {
+  0%,
+  12.5%,
+  100% {
+    transform: translate(0, 0);
+  }
+  5.5%,
+  9.5% {
+    transform: translate(-26px, 15px);
+  }
+}
+@keyframes rack-front {
+  0%,
+  12.5%,
+  100% {
+    fill: var(--rk-front);
+  }
+  5.5%,
+  9.5% {
+    fill: var(--rk-out);
+  }
+}
+@keyframes rack-on {
+  0%,
+  1.5%,
+  12%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  10% {
+    opacity: 1;
+  }
+}
+@keyframes hint-word {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  4%,
+  21% {
+    opacity: 1;
+    transform: none;
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

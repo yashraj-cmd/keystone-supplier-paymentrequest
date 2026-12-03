@@ -1,0 +1,29 @@
+import { useEffect, useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export function AccessManager({ request, onSessionChanged, onAuthError, resource = 'users' }) {
+  const [data, setData] = useState(null); const tab = resource; const [editing, setEditing] = useState(null);
+  const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false);
+  async function failure(e) { setError(e.message); if ([401, 403].includes(e.status)) await onAuthError(e); }
+  useEffect(() => { let active = true; request('/api/access').then(value => { if (active) setData(value); }).catch(e => { if (active) failure(e); }); return () => { active = false; }; }, []);
+  async function save(fields) {
+    if (busy) return;
+    setBusy(true); setError('');
+    try { setData(await request(`/api/access/${tab}${editing.id ? `/${editing.id}` : ''}`, 'POST', fields)); setEditing(null); setNotice(tab === 'users' ? 'User access saved.' : 'Role permissions saved.'); await onSessionChanged(); }
+    catch (e) { await failure(e); }
+    finally { setBusy(false); }
+  }
+  function start(value) { setNotice(''); setError(''); setEditing(value); }
+  return <div className="access-manager">{error && <div className="feedback error" role="alert">{error}</div>}{notice && <div className="feedback success" role="status">{notice}</div>}{!data && <p className="muted-copy">Loading access settings…</p>}{data && <>{editing ? <div className="access-editor"><div className="workflow-heading"><h3>{editing.id ? 'Edit' : 'Add'} {tab === 'users' ? 'user' : 'role'}</h3><Button variant="ghost" size="icon-sm" aria-label="Close access editor" disabled={busy} onClick={() => setEditing(null)}><X /></Button></div>{tab === 'users' ? <UserForm key={editing.id || 'new-user'} value={editing} roles={data.roles} busy={busy} onSave={save} /> : <RoleForm key={editing.id || 'new-role'} value={editing} permissions={data.permissions} busy={busy} onSave={save} />}</div> : <><div className="workflow-heading"><h3>{tab === 'users' ? `${data.users.length} registered users` : `${data.roles.length} portal roles`}</h3><Button className="primary-button" size="sm" onClick={() => start({})}><Plus />{tab === 'users' ? 'Add user' : 'Create role'}</Button></div>{tab === 'users' ? data.users.map(u => <div className="access-row" key={u.id}><div><strong>{u.name}</strong><span>{u.email}</span><small>{u.roles.join(', ').replaceAll('_', ' ')} · {u.is_active ? 'Active' : 'Inactive'}</small></div><Button variant="outline" size="sm" onClick={() => start(u)}>Edit access</Button></div>) : data.roles.map(r => <div className="access-row" key={r.id}><div><strong>{r.name}</strong><span>{r.key}</span><small>{r.permissions.length} permissions{r.key === 'super_admin' ? ' · Protected system role' : ''}</small></div><Button variant="outline" size="sm" disabled={r.key === 'super_admin'} onClick={() => start(r)}>Edit permissions</Button></div>)}</>}</>}
+  </div>;
+}
+
+function UserForm({ value, roles, busy, onSave }) {
+  const [selected, setSelected] = useState(value.roles || ['procurement']);
+  return <form onSubmit={e => { e.preventDefault(); const fields = Object.fromEntries(new FormData(e.currentTarget)); onSave({ name: fields.name, email: value.id ? value.email : fields.email, is_active: fields.active === 'yes', roles: selected }); }}><div className="form-grid"><label className="field"><span>Name *</span><input name="name" required defaultValue={value.name} disabled={busy} /></label><label className="field"><span>Work email *</span><input name="email" type="email" required defaultValue={value.email} disabled={busy || Boolean(value.id)} /></label><label className="field wide"><span>Account status</span><select name="active" defaultValue={value.is_active === false ? 'no' : 'yes'} disabled={busy}><option value="yes">Active</option><option value="no">Inactive — block login and revoke sessions</option></select></label></div><h4 className="access-label">Assigned roles</h4><div className="permission-options">{roles.map(role => <label key={role.key}><input type="checkbox" checked={selected.includes(role.key)} disabled={busy} onChange={e => setSelected(current => e.target.checked ? [...current, role.key] : current.filter(key => key !== role.key))} /><span>{role.name}<small>{role.permissions.length} permissions</small></span></label>)}</div><div className="form-actions"><Button className="primary-button" disabled={busy || !selected.length}>{busy ? 'Saving…' : 'Save user access'}</Button></div></form>;
+}
+function RoleForm({ value, permissions, busy, onSave }) {
+  const [selected, setSelected] = useState(value.permissions || []);
+  return <form onSubmit={e => { e.preventDefault(); const fields = Object.fromEntries(new FormData(e.currentTarget)); onSave({ name: fields.name, key: value.id ? value.key : fields.key, permissions: selected }); }}><div className="form-grid"><label className="field"><span>Role name *</span><input name="name" required defaultValue={value.name} disabled={busy} /></label><label className="field"><span>Role key *</span><input name="key" required pattern="[a-z][a-z0-9_]{1,59}" defaultValue={value.key} placeholder="e.g. procurement_lead" disabled={busy || Boolean(value.id)} /></label></div><h4 className="access-label">Permissions</h4><div className="permission-options">{permissions.map(permission => <label key={permission.key}><input type="checkbox" checked={selected.includes(permission.key)} disabled={busy} onChange={e => setSelected(current => e.target.checked ? [...current, permission.key] : current.filter(key => key !== permission.key))} /><span>{permission.description}<small>{permission.key}</small></span></label>)}</div><div className="form-actions"><Button className="primary-button" disabled={busy}>{busy ? 'Saving…' : 'Save role permissions'}</Button></div></form>;
+}

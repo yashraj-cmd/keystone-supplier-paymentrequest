@@ -1,0 +1,12 @@
+/* Original Team Portal heading face: Instrument Serif, normal/italic, weight 400. */
+.portal-workspace :is(h1,h2,h3),
+.auth-page h1,
+[data-slot='dialog-title'] {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: -.02em;
+}
+.portal-workspace .portal-greeting h2 {
+  font-size: 24px;
+  line-height: 1.15;
+}

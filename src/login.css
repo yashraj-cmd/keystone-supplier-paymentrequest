@@ -1,0 +1,32 @@
+@layer components {
+  .team-login-page { display: grid; min-height: 100dvh; place-items: center; background: var(--secondary); padding: 24px 20px; }
+  .team-login-wrap { width: 100%; max-width: 400px; }
+  .team-login-logo { margin: 0 0 16px; line-height: 1; }
+  .team-login-logo img { display: block; width: 42px; height: 42px; }
+  .team-login-card { padding: 28px; border: 1px solid var(--border); border-radius: 24px; background: var(--card); }
+  .team-login-card h2 { font-size: 16px; font-weight: 600; line-height: 1.25; margin: 0 0 20px; }
+  .team-login-card h2:has(+.team-login-address) { margin-bottom: 6px; }
+  .team-login-address { margin: 0 0 20px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+  .team-login-card form { display: grid; gap: 16px; }
+  .team-login-email { border: 1px solid var(--border); background: var(--secondary); border-radius: 16px; overflow: hidden; }
+  .team-login-email:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px var(--focus-halo); }
+  .team-login-email input { display: block; min-height: 52px; width: 100%; min-width: 0; padding: 0 16px; background: transparent; outline: none; font-size: 16px; color: var(--foreground); }
+  .team-login-email input::placeholder { color: var(--placeholder); }
+  .team-login-domain { position: relative; display: grid; align-items: center; margin: 0 16px; padding-bottom: 6px; border-top: 1px solid var(--border); }
+  .team-login-domain>span { grid-area: 1/1; font-size: 16px; color: var(--muted-foreground); padding-right: 20px; overflow-wrap: anywhere; }
+  .team-login-domain select { grid-area: 1/1; min-height: 44px; width: 100%; min-width: 0; appearance: none; background: transparent; color: transparent; outline: none; cursor: pointer; font-size: 16px; }
+  .team-login-domain select option { color: var(--foreground); background: var(--card); }
+  .team-login-domain svg { position: absolute; right: 0; pointer-events: none; color: var(--muted-foreground); }
+  .team-login-code-label { display: block; font-size: 14px; line-height: 20px; color: var(--muted-foreground); margin-bottom: 12px; overflow-wrap: anywhere; }
+  .team-login-code-label strong { color: var(--foreground); }
+  .team-login-otp { display: flex; width: 100%; gap: 8px; }
+  .team-login-slot { display: grid; flex: 1; min-width: 0; height: 52px; place-items: center; border: 1px solid var(--input); border-radius: 12px; font-size: 20px; background: var(--secondary); }
+  .team-login-slot.active { border-color: var(--primary); box-shadow: 0 0 0 3px var(--focus-halo); }
+  .team-login-caret { height: 22px; width: 1px; background: var(--foreground); }
+  .team-login-error { color: var(--destructive); font-size: 13px; overflow-wrap: anywhere; }
+  .team-login-submit { width: 100%; min-height: 52px; border-radius: 16px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+  .team-login-submit:hover { background: var(--primary-hover); }
+  .team-login-links { display: grid; margin-top: 8px; }
+  .team-login-links button { min-height: 44px; color: var(--muted-foreground); font-size: 13px; }
+  @media(max-width:639px) { .team-login-card { padding: 20px; } }
+}
